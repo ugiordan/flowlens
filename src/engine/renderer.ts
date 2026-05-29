@@ -2,6 +2,7 @@ import type { CanvasContext } from './canvas';
 import type { Theme } from './theme';
 import type { Diagram, ResolvedNode } from '../schema/types';
 import { drawNode } from '../nodes/shapes';
+import { drawGroup } from '../nodes/groups';
 
 export interface RenderState {
   cc: CanvasContext;
@@ -54,11 +55,19 @@ function render(state: RenderState): void {
   ctx.fillStyle = theme.bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Layer 2: Groups (TODO: Task 5)
+  const nodes = state.diagram.nodes;
+
+  // Layer 2: Groups
+  for (const [id, node] of Object.entries(nodes)) {
+    if (node.type !== 'container' && node.type !== 'boundary') continue;
+    const children = Object.values(nodes).filter(n => n.group === id);
+    const isGlowing = state.activeNodes.has(id);
+    drawGroup(ctx, cc, theme, node, children, isGlowing);
+  }
+
   // Layer 3: Edges (TODO: Task 6)
 
   // Layer 4: Nodes
-  const nodes = state.diagram.nodes;
   for (const [id, node] of Object.entries(nodes)) {
     if (node.type === 'container' || node.type === 'boundary') continue;
     const isActive = state.activeNodes.has(id);
