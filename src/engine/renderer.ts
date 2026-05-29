@@ -1,0 +1,61 @@
+import type { CanvasContext } from './canvas';
+import type { Theme } from './theme';
+import type { Diagram, ResolvedNode } from '../schema/types';
+
+export interface RenderState {
+  cc: CanvasContext;
+  theme: Theme;
+  diagram: Diagram;
+  animationId: number | null;
+  activeNodes: Set<string>;
+  glowAlpha: Map<string, number>;
+  persistedEdges: Map<string, { from: string; to: string; num?: number }>;
+}
+
+export function createRenderState(
+  cc: CanvasContext,
+  theme: Theme,
+  diagram: Diagram,
+): RenderState {
+  return {
+    cc,
+    theme,
+    diagram,
+    animationId: null,
+    activeNodes: new Set(),
+    glowAlpha: new Map(),
+    persistedEdges: new Map(),
+  };
+}
+
+export function startRenderLoop(state: RenderState): void {
+  function frame() {
+    render(state);
+    state.animationId = requestAnimationFrame(frame);
+  }
+  state.animationId = requestAnimationFrame(frame);
+}
+
+export function stopRenderLoop(state: RenderState): void {
+  if (state.animationId !== null) {
+    cancelAnimationFrame(state.animationId);
+    state.animationId = null;
+  }
+}
+
+function render(state: RenderState): void {
+  const { cc, theme } = state;
+  const { ctx } = cc;
+  const w = cc.canvas.width;
+  const h = cc.canvas.height;
+
+  // Layer 1: Background
+  ctx.fillStyle = theme.bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Layer 2: Groups (TODO: Task 5)
+  // Layer 3: Edges (TODO: Task 6)
+  // Layer 4: Nodes (TODO: Task 4)
+  // Layer 5: Animation (TODO: Task 7)
+  // Layer 6: Overlays (TODO: Task 9)
+}
