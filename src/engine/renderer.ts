@@ -8,6 +8,7 @@ import { drawArrow } from '../edges/arrows';
 import { drawBadge } from '../edges/badges';
 import type { DotState } from '../animation/dot';
 import { drawDot } from '../animation/dot';
+import { drawLegend } from '../ui/legend';
 
 export interface RenderState {
   cc: CanvasContext;
@@ -99,5 +100,8 @@ function render(state: RenderState): void {
     drawDot(ctx, cc, dot);
   }
 
-  // Layer 6: Overlays (TODO: Task 9)
+  // Layer 6: Overlays
+  if (state.diagram.legend) {
+    drawLegend(ctx, cc, theme, state.diagram.legend);
+  }
 }

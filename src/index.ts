@@ -6,6 +6,10 @@ import { PlaybackController } from './modes/play';
 import { setupZoomPan } from './interaction/zoom';
 import { hitTestNode } from './interaction/hitTest';
 import { setupKeyboard } from './interaction/keyboard';
+import { showTooltip, hideTooltip } from './interaction/tooltip';
+import { createControls } from './ui/controls';
+import { createStepsPanel, updateStepsList } from './ui/steps';
+import { createInspectorPanel } from './ui/inspector';
 import type { Diagram } from './schema/types';
 import type { RenderState } from './engine/renderer';
 
@@ -30,12 +34,26 @@ export class FlowLens {
 
     setupZoomPan(this.state.cc);
 
+    const wrapper = canvas.parentElement || document.body;
+    wrapper.style.position = 'relative';
+
+    createControls(wrapper, this.playback);
+    const stepsPanel = createStepsPanel(wrapper, this.playback);
+    createInspectorPanel(wrapper);
+
     this.state.cc.canvas.addEventListener('click', (e) => {
       const nodeId = hitTestNode(this.state.cc, diagram, e.clientX, e.clientY);
       if (nodeId) {
         this.onNodeClick?.(nodeId, diagram.tooltips?.[nodeId]);
       }
     });
+
+    this.onNodeClick = (id, tooltip) => {
+      if (tooltip) {
+        const rect = canvas.getBoundingClientRect();
+        showTooltip(wrapper, tooltip, rect.left + rect.width / 2, rect.top + 100, () => {});
+      }
+    };
 
     this.removeKeyboard = setupKeyboard({
       onPlayPause: () => this.playback.playing ? this.pause() : this.play(),
