@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "title": "KServe Inference Flow",
+    "subtitle": "Request path through inference serving",
+    "repo": "opendatahub-io/odh-model-controller"
+  },
+  "nodes": {
+    "client": { "x": 80, "y": 450, "type": "icon", "label": "Client" },
+    "gateway": { "x": 300, "y": 450, "type": "box", "label": "Gateway", "sublabel": "HTTPRoute", "color": "#0066cc" },
+    "val-webhook": { "x": 520, "y": 350, "type": "hexagon", "label": "Validating\nWebhook", "color": "#d29922" },
+    "mut-webhook": { "x": 520, "y": 550, "type": "hexagon", "label": "Mutating\nWebhook", "color": "#d29922" },
+    "svc": { "x": 760, "y": 450, "type": "box", "label": "model-controller", "sublabel": ":8443", "color": "#009596" },
+    "deploy": { "x": 1000, "y": 450, "type": "box", "label": "controller-manager", "sublabel": "Deployment", "color": "#3e8635" },
+    "s3": { "x": 1220, "y": 350, "type": "barrel", "label": "S3 Storage", "color": "#8957e5" },
+    "db": { "x": 1220, "y": 550, "type": "barrel", "label": "etcd", "color": "#8957e5" }
+  },
+  "flows": {
+    "inference": {
+      "label": "Inference Request",
+      "steps": [
+        { "mode": "arrow", "from": "client", "to": "gateway", "num": 1, "label": "HTTPS" },
+        { "mode": "arrow", "from": "gateway", "to": "val-webhook", "num": 2, "label": "Validate" },
+        { "mode": "arrow", "from": "val-webhook", "to": "svc", "num": 3, "label": "Admitted" },
+        { "mode": "arrow", "from": "gateway", "to": "mut-webhook", "num": 4, "label": "Mutate" },
+        { "mode": "arrow", "from": "mut-webhook", "to": "svc", "num": 5, "label": "Defaults applied" },
+        { "mode": "arrow", "from": "svc", "to": "deploy", "num": 6, "label": "Route to pod" },
+        { "mode": "arrow", "from": "deploy", "to": "s3", "num": 7, "label": "Load model" },
+        { "mode": "arrow", "from": "deploy", "to": "db", "num": 8, "label": "Update status" }
+      ]
+    }
+  },
+  "tooltips": {
+    "val-webhook": {
+      "title": "Validating Webhook",
+      "description": "Validates InferenceService resources before admission",
+      "details": { "Failure Policy": "Fail", "Source": "config/webhook/webhook.yaml" }
+    },
+    "deploy": {
+      "title": "controller-manager",
+      "description": "Reconciles InferenceService CRDs",
+      "details": { "Replicas": "1", "Service Account": "controller-manager" }
+    }
+  },
+  "legend": [
+    { "label": "Ingress", "color": "#0066cc" },
+    { "label": "Webhook", "color": "#d29922" },
+    { "label": "Service", "color": "#009596" },
+    { "label": "Deployment", "color": "#3e8635" },
+    { "label": "External", "color": "#8957e5" }
+  ]
+}

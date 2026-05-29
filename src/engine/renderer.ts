@@ -1,6 +1,7 @@
 import type { CanvasContext } from './canvas';
 import type { Theme } from './theme';
 import type { Diagram, ResolvedNode } from '../schema/types';
+import { drawNode } from '../nodes/shapes';
 
 export interface RenderState {
   cc: CanvasContext;
@@ -55,7 +56,16 @@ function render(state: RenderState): void {
 
   // Layer 2: Groups (TODO: Task 5)
   // Layer 3: Edges (TODO: Task 6)
-  // Layer 4: Nodes (TODO: Task 4)
+
+  // Layer 4: Nodes
+  const nodes = state.diagram.nodes;
+  for (const [id, node] of Object.entries(nodes)) {
+    if (node.type === 'container' || node.type === 'boundary') continue;
+    const isActive = state.activeNodes.has(id);
+    const alpha = state.glowAlpha.get(id) || 0;
+    drawNode(ctx, cc, theme, id, node, isActive, alpha);
+  }
+
   // Layer 5: Animation (TODO: Task 7)
   // Layer 6: Overlays (TODO: Task 9)
 }
