@@ -3,6 +3,9 @@ import type { Theme } from './theme';
 import type { Diagram, ResolvedNode } from '../schema/types';
 import { drawNode } from '../nodes/shapes';
 import { drawGroup } from '../nodes/groups';
+import { edgePoint, edgeMidpoint } from '../edges/routing';
+import { drawArrow } from '../edges/arrows';
+import { drawBadge } from '../edges/badges';
 
 export interface RenderState {
   cc: CanvasContext;
@@ -65,7 +68,19 @@ function render(state: RenderState): void {
     drawGroup(ctx, cc, theme, node, children, isGlowing);
   }
 
-  // Layer 3: Edges (TODO: Task 6)
+  // Layer 3: Persisted edges
+  for (const [key, edge] of state.persistedEdges) {
+    const fromNode = nodes[edge.from];
+    const toNode = nodes[edge.to];
+    if (!fromNode || !toNode) continue;
+    const fp = edgePoint(fromNode, { x: toNode.x!, y: toNode.y! });
+    const tp = edgePoint(toNode, { x: fromNode.x!, y: fromNode.y! });
+    drawArrow(ctx, cc, fp, tp, theme.dim);
+    if (edge.num !== undefined) {
+      const mid = edgeMidpoint(fp, tp);
+      drawBadge(ctx, cc, theme, mid, edge.num, fromNode.color || '#58a6ff');
+    }
+  }
 
   // Layer 4: Nodes
   for (const [id, node] of Object.entries(nodes)) {
