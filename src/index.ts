@@ -3,6 +3,9 @@ import { setupCanvas, resize } from './engine/canvas';
 import { darkTheme, lightTheme } from './engine/theme';
 import { createRenderState, startRenderLoop, stopRenderLoop } from './engine/renderer';
 import { PlaybackController } from './modes/play';
+import { setupZoomPan } from './interaction/zoom';
+import { hitTestNode } from './interaction/hitTest';
+import { setupKeyboard } from './interaction/keyboard';
 import type { Diagram } from './schema/types';
 import type { RenderState } from './engine/renderer';
 
@@ -12,6 +15,8 @@ export class FlowLens {
   private state: RenderState;
   private playback: PlaybackController;
   private dark = true;
+  private removeKeyboard?: () => void;
+  onNodeClick?: (id: string, tooltip?: any) => void;
 
   constructor(canvas: HTMLCanvasElement, raw: unknown) {
     const diagram = parseDiagram(raw);
@@ -22,6 +27,24 @@ export class FlowLens {
 
     window.addEventListener('resize', () => resize(this.state.cc));
     startRenderLoop(this.state);
+
+    setupZoomPan(this.state.cc);
+
+    this.state.cc.canvas.addEventListener('click', (e) => {
+      const nodeId = hitTestNode(this.state.cc, diagram, e.clientX, e.clientY);
+      if (nodeId) {
+        this.onNodeClick?.(nodeId, diagram.tooltips?.[nodeId]);
+      }
+    });
+
+    this.removeKeyboard = setupKeyboard({
+      onPlayPause: () => this.playback.playing ? this.pause() : this.play(),
+      onReset: () => this.reset(),
+      onTheme: () => this.toggleTheme(),
+      onToggleMode: () => {},
+      onTogglePanels: () => {},
+      onSpeed: (s) => this.playback.setSpeed(s),
+    });
   }
 
   play(): void { this.playback.play(); }
@@ -35,5 +58,6 @@ export class FlowLens {
 
   destroy(): void {
     stopRenderLoop(this.state);
+    this.removeKeyboard?.();
   }
 }
