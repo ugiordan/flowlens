@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>flowlens dev</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1117; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script type="module">
+    import { FlowLens } from './src/index.ts';
+    const canvas = document.getElementById('canvas');
+    const params = new URLSearchParams(location.search);
+    const src = params.get('load') || './examples/kserve/diagram.json';
+    const resp = await fetch(src);
+    const diagram = await resp.json();
+    const fl = new FlowLens(canvas, diagram);
+    fl.play();
+    window.__flowlens = fl;
+  </script>
+</body>
+</html>

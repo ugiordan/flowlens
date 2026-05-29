@@ -1,0 +1,23 @@
+{
+  "name": "flowlens",
+  "version": "0.1.0",
+  "description": "Interactive Canvas-based flow visualization engine",
+  "type": "module",
+  "main": "dist/flowlens.js",
+  "module": "dist/flowlens.js",
+  "types": "dist/index.d.ts",
+  "bin": { "flowlens": "dist/cli.js" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.14",
+    "vitest": "^4.1.7"
+  }
+}
