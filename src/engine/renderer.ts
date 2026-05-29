@@ -6,6 +6,8 @@ import { drawGroup } from '../nodes/groups';
 import { edgePoint, edgeMidpoint } from '../edges/routing';
 import { drawArrow } from '../edges/arrows';
 import { drawBadge } from '../edges/badges';
+import type { DotState } from '../animation/dot';
+import { drawDot } from '../animation/dot';
 
 export interface RenderState {
   cc: CanvasContext;
@@ -15,6 +17,7 @@ export interface RenderState {
   activeNodes: Set<string>;
   glowAlpha: Map<string, number>;
   persistedEdges: Map<string, { from: string; to: string; num?: number }>;
+  activeDots: DotState[];
 }
 
 export function createRenderState(
@@ -30,6 +33,7 @@ export function createRenderState(
     activeNodes: new Set(),
     glowAlpha: new Map(),
     persistedEdges: new Map(),
+    activeDots: [],
   };
 }
 
@@ -90,6 +94,10 @@ function render(state: RenderState): void {
     drawNode(ctx, cc, theme, id, node, isActive, alpha);
   }
 
-  // Layer 5: Animation (TODO: Task 7)
+  // Layer 5: Animation
+  for (const dot of state.activeDots) {
+    drawDot(ctx, cc, dot);
+  }
+
   // Layer 6: Overlays (TODO: Task 9)
 }
